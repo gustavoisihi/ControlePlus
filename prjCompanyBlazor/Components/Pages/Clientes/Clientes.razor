@@ -1,0 +1,265 @@
+﻿@page "/clientes"
+@inject IClienteService ClienteService
+@rendermode InteractiveServer
+
+<PageTitle>Clientes</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Clientes</h3>
+    <button class="btn btn-primary" @onclick="AbrirModalCadastro">
+        <i class="bi bi-plus-lg me-1"></i> Novo cliente
+    </button>
+</div>
+
+<div class="mb-3">
+    <div class="input-group" style="max-width: 350px;">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" placeholder="Pesquisar por nome ou CPF/CNPJ..."
+               @bind="termoPesquisa" @bind:event="oninput" @onkeyup="Pesquisar" />
+    </div>
+</div>
+
+@if (mensagemErro is not null)
+{
+    <div class="alert alert-danger" role="alert">@mensagemErro</div>
+}
+
+@if (clientes is null)
+{
+    <p class="text-muted">Carregando...</p>
+}
+else if (clientes.Count == 0)
+{
+    <div class="text-center text-muted py-5">
+        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+        Nenhum cliente encontrado.
+    </div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Nome</th>
+                <th style="width: 160px;">CPF/CNPJ</th>
+                <th>E-mail</th>
+                <th style="width: 140px;">Telefone</th>
+                <th style="width: 110px;" class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var cliente in clientes)
+            {
+                <tr>
+                    <td>@cliente.Nome</td>
+                    <td>@FormatarCpfCnpj(cliente.CpfCnpj)</td>
+                    <td>@cliente.Email</td>
+                    <td>@FormatarTelefone(cliente.Telefone)</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(cliente)">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(cliente)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<!-- Modal de Cadastro/Edição -->
+@if (modalVisivel)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@(clienteEmEdicao.Id == 0 ? "Novo cliente" : "Editar cliente")</h5>
+                    <button type="button" class="btn-close" @onclick="FecharModal"></button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="clienteEmEdicao" OnValidSubmit="Salvar">
+                        <DataAnnotationsValidator />
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Nome</label>
+                                <InputText class="form-control" @bind-Value="clienteEmEdicao.Nome" autofocus />
+                                <ValidationMessage For="() => clienteEmEdicao.Nome" class="text-danger small" />
+                            </div>
+
+                            <div class="col-6">
+                                <label class="form-label">CPF/CNPJ</label>
+                                <InputText class="form-control" @bind-Value="clienteEmEdicao.CpfCnpj"
+                                           placeholder="Somente números ou com máscara" />
+                                <ValidationMessage For="() => clienteEmEdicao.CpfCnpj" class="text-danger small" />
+                            </div>
+
+                            <div class="col-6">
+                                <label class="form-label">Telefone</label>
+                                <InputText class="form-control" @bind-Value="clienteEmEdicao.Telefone" />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">E-mail</label>
+                                <InputText class="form-control" @bind-Value="clienteEmEdicao.Email" />
+                                <ValidationMessage For="() => clienteEmEdicao.Email" class="text-danger small" />
+                            </div>
+                        </div>
+
+                        @if (mensagemErroModal is not null)
+                        {
+                            <div class="alert alert-danger py-2 mt-3">@mensagemErroModal</div>
+                        }
+
+                        <div class="modal-footer px-0 pb-0 mt-3">
+                            <button type="button" class="btn btn-outline-secondary" @onclick="FecharModal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary" disabled="@salvando">
+                                @(salvando ? "Salvando..." : "Salvar")
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<ConfirmDialog Visivel="confirmacaoVisivel"
+               Titulo="Excluir cliente"
+               Mensagem="@($"Tem certeza que deseja excluir o cliente '{clienteParaExcluir?.Nome}'?")"
+               OnConfirmar="ConfirmarExclusao"
+               OnCancelar="() => confirmacaoVisivel = false" />
+
+@code {
+    private List<Cliente>? clientes;
+    private string termoPesquisa = string.Empty;
+    private string? mensagemErro;
+
+    private bool modalVisivel;
+    private string? mensagemErroModal;
+    private bool salvando;
+    private Cliente clienteEmEdicao = new();
+
+    private bool confirmacaoVisivel;
+    private Cliente? clienteParaExcluir;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Carregar();
+    }
+
+    private async Task Carregar()
+    {
+        clientes = await ClienteService.List();
+    }
+
+    private async Task Pesquisar()
+    {
+        clientes = await ClienteService.Search(termoPesquisa);
+    }
+
+    private void AbrirModalCadastro()
+    {
+        clienteEmEdicao = new Cliente();
+        mensagemErroModal = null;
+        modalVisivel = true;
+    }
+
+    private void AbrirModalEdicao(Cliente cliente)
+    {
+        clienteEmEdicao = new Cliente
+        {
+            Id = cliente.Id,
+            Nome = cliente.Nome,
+            CpfCnpj = FormatarCpfCnpj(cliente.CpfCnpj),
+            Email = cliente.Email,
+            Telefone = FormatarTelefone(cliente.Telefone)
+        };
+        mensagemErroModal = null;
+        modalVisivel = true;
+    }
+
+    private void FecharModal()
+    {
+        modalVisivel = false;
+    }
+
+    private async Task Salvar()
+    {
+        salvando = true;
+        mensagemErroModal = null;
+
+        var resultado = clienteEmEdicao.Id == 0
+            ? await ClienteService.Create(clienteEmEdicao)
+            : await ClienteService.Update(clienteEmEdicao);
+
+        salvando = false;
+
+        if (!resultado.Sucesso)
+        {
+            mensagemErroModal = resultado.Mensagem;
+            return;
+        }
+
+        modalVisivel = false;
+        await Carregar();
+    }
+
+    private void AbrirConfirmacaoExclusao(Cliente cliente)
+    {
+        clienteParaExcluir = cliente;
+        confirmacaoVisivel = true;
+    }
+
+    private async Task ConfirmarExclusao()
+    {
+        if (clienteParaExcluir is null)
+            return;
+
+        var resultado = await ClienteService.Delete(clienteParaExcluir.Id);
+
+        confirmacaoVisivel = false;
+
+        if (!resultado.Sucesso)
+        {
+            mensagemErro = resultado.Mensagem;
+            return;
+        }
+
+        mensagemErro = null;
+        await Carregar();
+    }
+
+    // Formata CPF (11 dígitos) ou CNPJ (14 dígitos) para exibição.
+    // Documentos com tamanho diferente são exibidos sem formatação.
+    private static string FormatarCpfCnpj(string documento)
+    {
+        if (string.IsNullOrWhiteSpace(documento))
+            return string.Empty;
+
+        return documento.Length switch
+        {
+            11 => Convert.ToUInt64(documento).ToString(@"000\.000\.000\-00"),
+            14 => Convert.ToUInt64(documento).ToString(@"00\.000\.000\/0000\-00"),
+            _ => documento
+        };
+    }
+
+    // Formata telefone para exibição: (11) 98765-4321 para celular (11 dígitos com DDD),
+    // (11) 3456-7890 para fixo (10 dígitos com DDD). Números fora desse padrão são exibidos como estão.
+    private static string FormatarTelefone(string? telefone)
+    {
+        if (string.IsNullOrWhiteSpace(telefone))
+            return string.Empty;
+
+        return telefone.Length switch
+        {
+            11 => $"({telefone[..2]}) {telefone[2..7]}-{telefone[7..]}",
+            10 => $"({telefone[..2]}) {telefone[2..6]}-{telefone[6..]}",
+            _ => telefone
+        };
+    }
+}
