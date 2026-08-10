@@ -5,16 +5,16 @@ namespace ControlePlus.Services.Categorias
 {
     public interface ICategoriaService
     {
-        Task<List<Categoria>> Listar();
+        Task<List<Categoria>> List();
 
-        Task<List<Categoria>> Pesquisar(string termo);
+        Task<List<Categoria>> Search(string termo);
 
-        Task<Categoria?> ObterPorId(int id);
+        Task<Categoria?> GetById(int id);
 
-        Task<Resultado<Categoria>> Cadastrar(Categoria categoria);
+        Task<Result<Categoria>> Create(Categoria categoria);
 
-        Task<Resultado<Categoria>> Editar(Categoria categoria);
+        Task<Result<Categoria>> Update(Categoria categoria);
 
-        Task<Resultado> ExcluirLogicamente(int id);
+        Task<Result> Delete(int id);
     }
 }

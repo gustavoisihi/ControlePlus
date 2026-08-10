@@ -15,7 +15,7 @@ public class CategoriaService : ICategoriaService
     }
 
     // Lista todas as categorias ativas, ordenadas por nome.
-    public async Task<List<Categoria>> Listar()
+    public async Task<List<Categoria>> List()
     {
         using var context = await _contextFactory.CreateDbContextAsync();
 
@@ -27,7 +27,7 @@ public class CategoriaService : ICategoriaService
 
     // Pesquisa categorias ativas cujo nome contenha o termo informado.
     // Se o termo for vazio, retorna a listagem completa.
-    public async Task<List<Categoria>> Pesquisar(string termo)
+    public async Task<List<Categoria>> Search(string termo)
     {
         using var context = await _contextFactory.CreateDbContextAsync();
 
@@ -44,7 +44,7 @@ public class CategoriaService : ICategoriaService
     }
 
     // Busca uma categoria ativa pelo Id. Retorna null se não encontrada.
-    public async Task<Categoria?> ObterPorId(int id)
+    public async Task<Categoria?> GetById(int id)
     {
         using var context = await _contextFactory.CreateDbContextAsync();
 
@@ -53,11 +53,11 @@ public class CategoriaService : ICategoriaService
     }
 
     // Cadastra uma nova categoria, validando nome obrigatório e duplicidade.
-    public async Task<Resultado<Categoria>> Cadastrar(Categoria categoria)
+    public async Task<Result<Categoria>> Create(Categoria categoria)
     {
         var validacao = ValidarNome(categoria.Nome);
         if (!validacao.Sucesso)
-            return Resultado<Categoria>.Falha(validacao.Mensagem!);
+            return Result<Categoria>.Falha(validacao.Mensagem!);
 
         using var context = await _contextFactory.CreateDbContextAsync();
 
@@ -65,7 +65,7 @@ public class CategoriaService : ICategoriaService
             .AnyAsync(c => c.Nome.ToLower() == categoria.Nome.Trim().ToLower());
 
         if (nomeDuplicado)
-            return Resultado<Categoria>.Falha("Já existe uma categoria cadastrada com este nome.");
+            return Result<Categoria>.Falha("Já existe uma categoria cadastrada com este nome.");
 
         categoria.Nome = categoria.Nome.Trim();
         categoria.Ativo = true;
@@ -73,16 +73,16 @@ public class CategoriaService : ICategoriaService
         context.Categorias.Add(categoria);
         await context.SaveChangesAsync();
 
-        return Resultado<Categoria>.Ok(categoria);
+        return Result<Categoria>.Ok(categoria);
     }
 
     // Edita uma categoria existente, validando nome obrigatório e duplicidade
     // (ignorando a própria categoria sendo editada).
-    public async Task<Resultado<Categoria>> Editar(Categoria categoria)
+    public async Task<Result<Categoria>> Update(Categoria categoria)
     {
         var validacao = ValidarNome(categoria.Nome);
         if (!validacao.Sucesso)
-            return Resultado<Categoria>.Falha(validacao.Mensagem!);
+            return Result<Categoria>.Falha(validacao.Mensagem!);
 
         using var context = await _contextFactory.CreateDbContextAsync();
 
@@ -90,24 +90,24 @@ public class CategoriaService : ICategoriaService
             .FirstOrDefaultAsync(c => c.Id == categoria.Id && c.Ativo);
 
         if (categoriaExistente is null)
-            return Resultado<Categoria>.Falha("Categoria não encontrada.");
+            return Result<Categoria>.Falha("Categoria não encontrada.");
 
         var nomeDuplicado = await context.Categorias
             .AnyAsync(c => c.Id != categoria.Id && c.Nome.ToLower() == categoria.Nome.Trim().ToLower());
 
         if (nomeDuplicado)
-            return Resultado<Categoria>.Falha("Já existe uma categoria cadastrada com este nome.");
+            return Result<Categoria>.Falha("Já existe uma categoria cadastrada com este nome.");
 
         categoriaExistente.Nome = categoria.Nome.Trim();
 
         await context.SaveChangesAsync();
 
-        return Resultado<Categoria>.Ok(categoriaExistente);
+        return Result<Categoria>.Ok(categoriaExistente);
     }
 
     // Realiza a exclusão lógica da categoria (Ativo = false).
     // Não permite exclusão física, conforme regra de negócio do sistema.
-    public async Task<Resultado> ExcluirLogicamente(int id)
+    public async Task<Result> Delete(int id)
     {
         using var context = await _contextFactory.CreateDbContextAsync();
 
@@ -115,29 +115,29 @@ public class CategoriaService : ICategoriaService
             .FirstOrDefaultAsync(c => c.Id == id && c.Ativo);
 
         if (categoria is null)
-            return Resultado.Falha("Categoria não encontrada.");
+            return Result.Falha("Categoria não encontrada.");
 
         var possuiProdutosVinculados = await context.Produtos
             .AnyAsync(p => p.CategoriaId == id && p.Ativo);
 
         if (possuiProdutosVinculados)
-            return Resultado.Falha("Não é possível excluir esta categoria, pois existem produtos ativos vinculados a ela.");
+            return Result.Falha("Não é possível excluir esta categoria, pois existem produtos ativos vinculados a ela.");
 
         categoria.Ativo = false;
 
         await context.SaveChangesAsync();
 
-        return Resultado.Ok();
+        return Result.Ok();
     }
 
-    private static Resultado ValidarNome(string? nome)
+    private static Result ValidarNome(string? nome)
     {
         if (string.IsNullOrWhiteSpace(nome))
-            return Resultado.Falha("O nome da categoria é obrigatório.");
+            return Result.Falha("O nome da categoria é obrigatório.");
 
         if (nome.Trim().Length < 2)
-            return Resultado.Falha("O nome da categoria deve ter pelo menos 2 caracteres.");
+            return Result.Falha("O nome da categoria deve ter pelo menos 2 caracteres.");
 
-        return Resultado.Ok();
+        return Result.Ok();
     }
 }
