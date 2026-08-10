@@ -1,5 +1,6 @@
 using ControlePlus.Components;
 using ControlePlus.Data;
+using ControlePlus.Services.Categorias;
 using Microsoft.EntityFrameworkCore;
 
 
@@ -11,6 +12,10 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddDbContextFactory<ControlePlusDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<CategoriaService>();
+builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+
 
 var app = builder.Build();
 
