@@ -1,0 +1,204 @@
+﻿@page "/categorias"
+@inject ICategoriaService CategoriaService
+@rendermode InteractiveServer
+
+<PageTitle>Categorias</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Categorias</h3>
+    <button class="btn btn-primary" @onclick="AbrirModalCadastro">
+        <i class="bi bi-plus-lg me-1"></i> Nova categoria
+    </button>
+</div>
+
+<div class="mb-3">
+    <div class="input-group" style="max-width: 350px;">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" placeholder="Pesquisar por nome..."
+               @bind="termoPesquisa" @bind:event="oninput" @onkeyup="Pesquisar" />
+    </div>
+</div>
+
+@if (mensagemErro is not null)
+{
+    <div class="alert alert-danger" role="alert">@mensagemErro</div>
+}
+
+@if (categorias is null)
+{
+    <p class="text-muted">Carregando...</p>
+}
+else if (categorias.Count == 0)
+{
+    <div class="text-center text-muted py-5">
+        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+        Nenhuma categoria encontrada.
+    </div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 80px;">#</th>
+                <th>Nome</th>
+                <th style="width: 160px;" class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var categoria in categorias)
+            {
+                <tr>
+                    <td>@categoria.Id</td>
+                    <td>@categoria.Nome</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(categoria)">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(categoria)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<!-- Modal de Cadastro/Edição -->
+@if (modalVisivel)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@(categoriaEmEdicao.Id == 0 ? "Nova categoria" : "Editar categoria")</h5>
+                    <button type="button" class="btn-close" @onclick="FecharModal"></button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="categoriaEmEdicao" OnValidSubmit="Salvar">
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label class="form-label">Nome</label>
+                            <InputText class="form-control" @bind-Value="categoriaEmEdicao.Nome" autofocus />
+                            <ValidationMessage For="() => categoriaEmEdicao.Nome" class="text-danger small" />
+                        </div>
+
+                        @if (mensagemErroModal is not null)
+                        {
+                            <div class="alert alert-danger py-2">@mensagemErroModal</div>
+                        }
+
+                        <div class="modal-footer px-0 pb-0">
+                            <button type="button" class="btn btn-outline-secondary" @onclick="FecharModal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary" disabled="@salvando">
+                                @(salvando ? "Salvando..." : "Salvar")
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<ConfirmDialog Visivel="confirmacaoVisivel"
+               Titulo="Excluir categoria"
+               Mensagem="@($"Tem certeza que deseja excluir a categoria '{categoriaParaExcluir?.Nome}'?")"
+               OnConfirmar="ConfirmarExclusao"
+               OnCancelar="() => confirmacaoVisivel = false" />
+
+@code {
+    private List<Categoria>? categorias;
+    private string termoPesquisa = string.Empty;
+    private string? mensagemErro;
+
+    private bool modalVisivel;
+    private string? mensagemErroModal;
+    private bool salvando;
+    private Categoria categoriaEmEdicao = new();
+
+    private bool confirmacaoVisivel;
+    private Categoria? categoriaParaExcluir;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Carregar();
+    }
+
+    private async Task Carregar()
+    {
+        categorias = await CategoriaService.List();
+    }
+
+    private async Task Pesquisar()
+    {
+        categorias = await CategoriaService.Search(termoPesquisa);
+    }
+
+    private void AbrirModalCadastro()
+    {
+        categoriaEmEdicao = new Categoria();
+        mensagemErroModal = null;
+        modalVisivel = true;
+    }
+
+    private void AbrirModalEdicao(Categoria categoria)
+    {
+        categoriaEmEdicao = new Categoria { Id = categoria.Id, Nome = categoria.Nome };
+        mensagemErroModal = null;
+        modalVisivel = true;
+    }
+
+    private void FecharModal()
+    {
+        modalVisivel = false;
+    }
+
+    private async Task Salvar()
+    {
+        salvando = true;
+        mensagemErroModal = null;
+
+        var resultado = categoriaEmEdicao.Id == 0
+            ? await CategoriaService.Create(categoriaEmEdicao)
+            : await CategoriaService.Update(categoriaEmEdicao);
+
+        salvando = false;
+
+        if (!resultado.Sucesso)
+        {
+            mensagemErroModal = resultado.Mensagem;
+            return;
+        }
+
+        modalVisivel = false;
+        await Carregar();
+    }
+
+    private void AbrirConfirmacaoExclusao(Categoria categoria)
+    {
+        categoriaParaExcluir = categoria;
+        confirmacaoVisivel = true;
+    }
+
+    private async Task ConfirmarExclusao()
+    {
+        if (categoriaParaExcluir is null)
+            return;
+
+        var resultado = await CategoriaService.Delete(categoriaParaExcluir.Id);
+
+        confirmacaoVisivel = false;
+
+        if (!resultado.Sucesso)
+        {
+            mensagemErro = resultado.Mensagem;
+            return;
+        }
+
+        mensagemErro = null;
+        await Carregar();
+    }
+}
