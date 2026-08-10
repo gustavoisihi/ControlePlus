@@ -1,0 +1,269 @@
+﻿@page "/produtos"
+@inject IProdutoService ProdutoService
+@inject ICategoriaService CategoriaService
+@rendermode InteractiveServer
+
+<PageTitle>Produtos</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Produtos</h3>
+    <button class="btn btn-primary" @onclick="AbrirModalCadastro">
+        <i class="bi bi-plus-lg me-1"></i> Novo produto
+    </button>
+</div>
+
+<div class="mb-3">
+    <div class="input-group" style="max-width: 350px;">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" placeholder="Pesquisar por código ou descrição..."
+               @bind="termoPesquisa" @bind:event="oninput" @onkeyup="Pesquisar" />
+    </div>
+</div>
+
+@if (mensagemErro is not null)
+{
+    <div class="alert alert-danger" role="alert">@mensagemErro</div>
+}
+
+@if (produtos is null)
+{
+    <p class="text-muted">Carregando...</p>
+}
+else if (produtos.Count == 0)
+{
+    <div class="text-center text-muted py-5">
+        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+        Nenhum produto encontrado.
+    </div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 100px;">Código</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th class="text-end" style="width: 110px;">Preço</th>
+                <th class="text-end" style="width: 90px;">Estoque</th>
+                <th style="width: 110px;" class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var produto in produtos)
+            {
+                <tr>
+                    <td>@produto.Codigo</td>
+                    <td>@produto.Descricao</td>
+                    <td>@produto.Categoria?.Nome</td>
+                    <td class="text-end">@produto.Preco.ToString("C2")</td>
+                    <td class="text-end">
+                        @if (produto.Estoque == 0)
+                        {
+                            <span class="badge bg-danger-subtle text-danger-emphasis">0</span>
+                        }
+                        else
+                        {
+                            @produto.Estoque
+                        }
+                    </td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(produto)">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(produto)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<!-- Modal de Cadastro/Edição -->
+@if (modalVisivel)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@(produtoEmEdicao.Id == 0 ? "Novo produto" : "Editar produto")</h5>
+                    <button type="button" class="btn-close" @onclick="FecharModal"></button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="produtoEmEdicao" OnValidSubmit="Salvar">
+                        <DataAnnotationsValidator />
+
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">Código</label>
+                                <InputText class="form-control" @bind-Value="produtoEmEdicao.Codigo" />
+                                <ValidationMessage For="() => produtoEmEdicao.Codigo" class="text-danger small" />
+                            </div>
+
+                            <div class="col-6">
+                                <label class="form-label">Categoria</label>
+                                <InputSelect class="form-select" @bind-Value="produtoEmEdicao.CategoriaId">
+                                    <option value="0">Selecione...</option>
+                                    @foreach (var categoria in categorias)
+                                    {
+                                        <option value="@categoria.Id">@categoria.Nome</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="() => produtoEmEdicao.CategoriaId" class="text-danger small" />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Descrição</label>
+                                <InputText class="form-control" @bind-Value="produtoEmEdicao.Descricao" />
+                                <ValidationMessage For="() => produtoEmEdicao.Descricao" class="text-danger small" />
+                            </div>
+
+                            <div class="col-6">
+                                <label class="form-label">Preço</label>
+                                <InputNumber class="form-control" @bind-Value="produtoEmEdicao.Preco" step="0.01" />
+                                <ValidationMessage For="() => produtoEmEdicao.Preco" class="text-danger small" />
+                            </div>
+
+                            <div class="col-6">
+                                <label class="form-label">
+                                    Estoque
+                                    @if (produtoEmEdicao.Id != 0)
+                                    {
+                                        <i class="bi bi-info-circle text-muted ms-1"
+                                           title="O estoque é alterado apenas por vendas ou ajustes controlados."></i>
+                                    }
+                                </label>
+                                <InputNumber class="form-control" @bind-Value="produtoEmEdicao.Estoque"
+                                             disabled="@(produtoEmEdicao.Id != 0)" />
+                            </div>
+                        </div>
+
+                        @if (mensagemErroModal is not null)
+                        {
+                            <div class="alert alert-danger py-2 mt-3">@mensagemErroModal</div>
+                        }
+
+                        <div class="modal-footer px-0 pb-0 mt-3">
+                            <button type="button" class="btn btn-outline-secondary" @onclick="FecharModal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary" disabled="@salvando">
+                                @(salvando ? "Salvando..." : "Salvar")
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<ConfirmDialog Visivel="confirmacaoVisivel"
+               Titulo="Excluir produto"
+               Mensagem="@($"Tem certeza que deseja excluir o produto '{produtoParaExcluir?.Descricao}'?")"
+               OnConfirmar="ConfirmarExclusao"
+               OnCancelar="() => confirmacaoVisivel = false" />
+
+@code {
+    private List<Produto>? produtos;
+    private List<Categoria> categorias = new();
+    private string termoPesquisa = string.Empty;
+    private string? mensagemErro;
+
+    private bool modalVisivel;
+    private string? mensagemErroModal;
+    private bool salvando;
+    private Produto produtoEmEdicao = new();
+
+    private bool confirmacaoVisivel;
+    private Produto? produtoParaExcluir;
+
+    protected override async Task OnInitializedAsync()
+    {
+        categorias = await CategoriaService.List();
+        await Carregar();
+    }
+
+    private async Task Carregar()
+    {
+        produtos = await ProdutoService.List();
+    }
+
+    private async Task Pesquisar()
+    {
+        produtos = await ProdutoService.Search(termoPesquisa);
+    }
+
+    private void AbrirModalCadastro()
+    {
+        produtoEmEdicao = new Produto();
+        mensagemErroModal = null;
+        modalVisivel = true;
+    }
+
+    private void AbrirModalEdicao(Produto produto)
+    {
+        produtoEmEdicao = new Produto
+        {
+            Id = produto.Id,
+            Codigo = produto.Codigo,
+            Descricao = produto.Descricao,
+            Preco = produto.Preco,
+            Estoque = produto.Estoque,
+            CategoriaId = produto.CategoriaId
+        };
+        mensagemErroModal = null;
+        modalVisivel = true;
+    }
+
+    private void FecharModal()
+    {
+        modalVisivel = false;
+    }
+
+    private async Task Salvar()
+    {
+        salvando = true;
+        mensagemErroModal = null;
+
+        var resultado = produtoEmEdicao.Id == 0
+            ? await ProdutoService.Create(produtoEmEdicao)
+            : await ProdutoService.Update(produtoEmEdicao);
+
+        salvando = false;
+
+        if (!resultado.Sucesso)
+        {
+            mensagemErroModal = resultado.Mensagem;
+            return;
+        }
+
+        modalVisivel = false;
+        await Carregar();
+    }
+
+    private void AbrirConfirmacaoExclusao(Produto produto)
+    {
+        produtoParaExcluir = produto;
+        confirmacaoVisivel = true;
+    }
+
+    private async Task ConfirmarExclusao()
+    {
+        if (produtoParaExcluir is null)
+            return;
+
+        var resultado = await ProdutoService.Delete(produtoParaExcluir.Id);
+
+        confirmacaoVisivel = false;
+
+        if (!resultado.Sucesso)
+        {
+            mensagemErro = resultado.Mensagem;
+            return;
+        }
+
+        mensagemErro = null;
+        await Carregar();
+    }
+}

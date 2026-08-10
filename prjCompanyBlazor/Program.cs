@@ -1,6 +1,7 @@
 using ControlePlus.Components;
 using ControlePlus.Data;
 using ControlePlus.Services.Categorias;
+using ControlePlus.Services.Produtos;
 using Microsoft.EntityFrameworkCore;
 
 
@@ -15,6 +16,8 @@ builder.Services.AddDbContextFactory<ControlePlusDbContext>(options =>
 
 builder.Services.AddScoped<CategoriaService>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+builder.Services.AddScoped<ProdutoService>();
+builder.Services.AddScoped<IProdutoService, ProdutoService>();
 
 
 var app = builder.Build();
