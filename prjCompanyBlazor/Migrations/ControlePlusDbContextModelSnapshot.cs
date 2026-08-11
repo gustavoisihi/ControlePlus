@@ -110,6 +110,11 @@ namespace ControlePlus.Migrations
                     b.Property<DateTime>("DataCadastro")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<decimal>("ValorTotal")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");

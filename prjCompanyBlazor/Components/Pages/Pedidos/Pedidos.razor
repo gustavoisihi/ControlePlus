@@ -1,0 +1,145 @@
+﻿@page "/pedidos"
+@inject IPedidoService PedidoService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<PageTitle>Pedidos</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Pedidos</h3>
+    <button class="btn btn-primary" @onclick="IrParaNovoPedido">
+        <i class="bi bi-plus-lg me-1"></i> Novo pedido
+    </button>
+</div>
+
+<div class="mb-3">
+    <div class="input-group" style="max-width: 350px;">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" placeholder="Pesquisar por cliente..."
+               @bind="termoPesquisa" @bind:event="oninput" @onkeyup="Pesquisar" />
+    </div>
+</div>
+
+@if (mensagemErro is not null)
+{
+    <div class="alert alert-danger" role="alert">@mensagemErro</div>
+}
+
+@if (pedidos is null)
+{
+    <p class="text-muted">Carregando...</p>
+}
+else if (pedidos.Count == 0)
+{
+    <div class="text-center text-muted py-5">
+        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+        Nenhum pedido encontrado.
+    </div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 70px;">#</th>
+                <th>Cliente</th>
+                <th style="width: 140px;">Data</th>
+                <th style="width: 90px;" class="text-end">Itens</th>
+                <th style="width: 130px;" class="text-end">Valor Total</th>
+                <th style="width: 120px;">Status</th>
+                <th style="width: 100px;" class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pedido in pedidos)
+            {
+                <tr>
+                    <td>@pedido.Id</td>
+                    <td>@pedido.Cliente?.Nome</td>
+                    <td>@DataHelper.ParaHorarioBrasilia(pedido.Data).ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-end">@pedido.Itens.Count</td>
+                    <td class="text-end">@pedido.ValorTotal.ToString("C2")</td>
+                    <td>
+                        @if (pedido.Status == StatusPedido.Confirmado)
+                        {
+                            <span class="badge bg-success-subtle text-success-emphasis">Confirmado</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">Cancelado</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (pedido.Status == StatusPedido.Confirmado)
+                        {
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => AbrirConfirmacaoCancelamento(pedido)">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<ConfirmDialog Visivel="confirmacaoVisivel"
+               Titulo="Cancelar pedido"
+               Mensagem="@($"Tem certeza que deseja cancelar o pedido #{pedidoParaCancelar?.Id}? O estoque dos produtos será devolvido.")"
+               TextoConfirmar="Cancelar pedido"
+               OnConfirmar="ConfirmarCancelamento"
+               OnCancelar="() => confirmacaoVisivel = false" />
+
+@code {
+    private List<Pedido>? pedidos;
+    private string termoPesquisa = string.Empty;
+    private string? mensagemErro;
+
+    private bool confirmacaoVisivel;
+    private Pedido? pedidoParaCancelar;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Carregar();
+    }
+
+    private async Task Carregar()
+    {
+        pedidos = await PedidoService.List();
+    }
+
+    private async Task Pesquisar()
+    {
+        pedidos = await PedidoService.Search(termoPesquisa);
+    }
+
+    private void IrParaNovoPedido()
+    {
+        NavigationManager.NavigateTo("/pedidos/novo");
+    }
+
+    private void AbrirConfirmacaoCancelamento(Pedido pedido)
+    {
+        pedidoParaCancelar = pedido;
+        confirmacaoVisivel = true;
+    }
+
+    private async Task ConfirmarCancelamento()
+    {
+        if (pedidoParaCancelar is null)
+            return;
+
+        var resultado = await PedidoService.Cancel(pedidoParaCancelar.Id);
+
+        confirmacaoVisivel = false;
+
+        if (!resultado.Sucesso)
+        {
+            mensagemErro = resultado.Mensagem;
+            return;
+        }
+
+        mensagemErro = null;
+        await Carregar();
+    }
+}

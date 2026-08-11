@@ -97,6 +97,12 @@ namespace ControlePlus.Data
                 .HasForeignKey(x => x.ClienteId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            modelBuilder.Entity<Pedido>()
+                .Property(x => x.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
+
             // Pedido Item
             modelBuilder.Entity<PedidoItem>()
                 .HasKey(x => x.Id);

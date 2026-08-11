@@ -1,0 +1,236 @@
+﻿@page "/pedidos/novo"
+@inject IPedidoService PedidoService
+@inject IClienteService ClienteService
+@inject IProdutoService ProdutoService
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<PageTitle>Novo Pedido</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Novo Pedido</h3>
+    <a href="/pedidos" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Voltar
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <label class="form-label">Cliente</label>
+        <select class="form-select" @bind="clienteSelecionadoId" style="max-width: 400px;">
+            <option value="0">Selecione um cliente...</option>
+            @foreach (var cliente in clientes)
+            {
+                <option value="@cliente.Id">@cliente.Nome</option>
+            }
+        </select>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-white">
+        <strong>Itens do pedido</strong>
+    </div>
+    <div class="card-body">
+        <div class="row g-2 align-items-end mb-3">
+            <div class="col-md-6">
+                <label class="form-label">Produto</label>
+                <select class="form-select" @bind="produtoSelecionadoId">
+                    <option value="0">Selecione um produto...</option>
+                    @foreach (var produto in produtos)
+                    {
+                        <option value="@produto.Id">@produto.Codigo - @produto.Descricao (Estoque: @produto.Estoque)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Quantidade</label>
+                <input type="number" class="form-control" min="1" @bind="quantidadeSelecionada" />
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-outline-primary w-100" @onclick="AdicionarItem">
+                    <i class="bi bi-plus-lg"></i> Adicionar
+                </button>
+            </div>
+        </div>
+
+        @if (mensagemErroItem is not null)
+        {
+            <div class="alert alert-warning py-2">@mensagemErroItem</div>
+        }
+
+        @if (itensAdicionados.Count == 0)
+        {
+            <p class="text-muted mb-0">Nenhum item adicionado ainda.</p>
+        }
+        else
+        {
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Produto</th>
+                        <th class="text-end" style="width: 100px;">Qtd</th>
+                        <th class="text-end" style="width: 130px;">Valor Unit.</th>
+                        <th class="text-end" style="width: 130px;">Subtotal</th>
+                        <th style="width: 60px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in itensAdicionados)
+                    {
+                        <tr>
+                            <td>@item.Produto.Descricao</td>
+                            <td class="text-end">@item.Quantidade</td>
+                            <td class="text-end">@item.Produto.Preco.ToString("C2")</td>
+                            <td class="text-end">@((item.Quantidade * item.Produto.Preco).ToString("C2"))</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => RemoverItem(item)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end fw-semibold">Total do pedido</td>
+                        <td class="text-end fw-semibold">@ValorTotalCalculado.ToString("C2")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+    </div>
+</div>
+
+@if (mensagemErroPedido is not null)
+{
+    <div class="alert alert-danger">@mensagemErroPedido</div>
+}
+
+<button class="btn btn-primary" disabled="@salvando" @onclick="FinalizarPedido">
+    @(salvando ? "Finalizando..." : "Finalizar pedido")
+</button>
+
+@code {
+    private List<Cliente> clientes = new();
+    private List<Produto> produtos = new();
+
+    private int clienteSelecionadoId;
+    private int produtoSelecionadoId;
+    private int quantidadeSelecionada = 1;
+
+    private string? mensagemErroItem;
+    private string? mensagemErroPedido;
+    private bool salvando;
+
+    private List<ItemPedidoTemp> itensAdicionados = new();
+
+    private decimal ValorTotalCalculado =>
+        itensAdicionados.Sum(i => i.Quantidade * i.Produto.Preco);
+
+    protected override async Task OnInitializedAsync()
+    {
+        clientes = await ClienteService.List();
+        produtos = await ProdutoService.List();
+    }
+
+    private void AdicionarItem()
+    {
+        mensagemErroItem = null;
+
+        if (produtoSelecionadoId == 0)
+        {
+            mensagemErroItem = "Selecione um produto.";
+            return;
+        }
+
+        if (quantidadeSelecionada <= 0)
+        {
+            mensagemErroItem = "A quantidade deve ser maior que zero.";
+            return;
+        }
+
+        var produto = produtos.First(p => p.Id == produtoSelecionadoId);
+
+        var quantidadeJaAdicionada = itensAdicionados
+            .Where(i => i.Produto.Id == produto.Id)
+            .Sum(i => i.Quantidade);
+
+        if (quantidadeJaAdicionada + quantidadeSelecionada > produto.Estoque)
+        {
+            mensagemErroItem = $"Estoque insuficiente para '{produto.Descricao}'. Disponível: {produto.Estoque}.";
+            return;
+        }
+
+        var itemExistente = itensAdicionados.FirstOrDefault(i => i.Produto.Id == produto.Id);
+
+        if (itemExistente is not null)
+        {
+            itemExistente.Quantidade += quantidadeSelecionada;
+        }
+        else
+        {
+            itensAdicionados.Add(new ItemPedidoTemp
+            {
+                Produto = produto,
+                Quantidade = quantidadeSelecionada
+            });
+        }
+
+        produtoSelecionadoId = 0;
+        quantidadeSelecionada = 1;
+    }
+
+    private void RemoverItem(ItemPedidoTemp item)
+    {
+        itensAdicionados.Remove(item);
+    }
+
+    private async Task FinalizarPedido()
+    {
+        mensagemErroPedido = null;
+
+        if (clienteSelecionadoId == 0)
+        {
+            mensagemErroPedido = "Selecione um cliente.";
+            return;
+        }
+
+        if (itensAdicionados.Count == 0)
+        {
+            mensagemErroPedido = "Adicione ao menos um item ao pedido.";
+            return;
+        }
+
+        salvando = true;
+
+        var request = new CriarPedidoRequest
+        {
+            ClienteId = clienteSelecionadoId,
+            Itens = itensAdicionados
+                .Select(i => new ItemPedidoRequest { ProdutoId = i.Produto.Id, Quantidade = i.Quantidade })
+                .ToList()
+        };
+
+        var resultado = await PedidoService.Create(request);
+
+        salvando = false;
+
+        if (!resultado.Sucesso)
+        {
+            mensagemErroPedido = resultado.Mensagem;
+            return;
+        }
+
+        NavigationManager.NavigateTo("/pedidos");
+    }
+
+    // Representa um item adicionado localmente na tela, antes do pedido ser persistido.
+    // Não é uma entidade do banco — existe apenas em memória durante a montagem do pedido.
+    private class ItemPedidoTemp
+    {
+        public Produto Produto { get; set; } = null!;
+        public int Quantidade { get; set; }
+    }
+}
