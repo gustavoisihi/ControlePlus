@@ -1,0 +1,176 @@
+﻿@page "/"
+@inject IDashboardService DashboardService
+@rendermode InteractiveServer
+
+<PageTitle>Dashboard</PageTitle>
+
+<h3 class="mb-4">Dashboard</h3>
+
+@if (dashboard is null)
+{
+    <p class="text-muted">Carregando...</p>
+}
+else
+{
+    <!-- Cards de resumo -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Produtos ativos</div>
+                    <div class="fs-3 fw-semibold">@dashboard.TotalProdutosAtivos</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Clientes ativos</div>
+                    <div class="fs-3 fw-semibold">@dashboard.TotalClientesAtivos</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Pedidos confirmados</div>
+                    <div class="fs-3 fw-semibold">@dashboard.TotalPedidosConfirmados</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-primary text-white">
+                <div class="card-body">
+                    <div class="small opacity-75">Faturamento total</div>
+                    <div class="fs-3 fw-semibold">@dashboard.FaturamentoTotal.ToString("C2")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Produtos com estoque baixo -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <i class="bi bi-exclamation-triangle text-warning me-1"></i>
+                    <strong>Estoque baixo</strong>
+                </div>
+                <div class="card-body p-0">
+                    @if (dashboard.ProdutosEstoqueBaixo.Count == 0)
+                    {
+                        <p class="text-muted p-3 mb-0">Nenhum produto com estoque baixo.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-sm mb-0">
+                            <tbody>
+                                @foreach (var produto in dashboard.ProdutosEstoqueBaixo)
+                                {
+                                    <tr>
+                                        <td class="ps-3">@produto.Descricao</td>
+                                        <td class="text-end pe-3" style="width: 80px;">
+                                            <span class="badge @(produto.Estoque == 0 ? "bg-danger" : "bg-warning text-dark")">
+                                                @produto.Estoque
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Produtos mais vendidos -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <i class="bi bi-graph-up text-success me-1"></i>
+                    <strong>Produtos mais vendidos</strong>
+                </div>
+                <div class="card-body p-0">
+                    @if (dashboard.ProdutosMaisVendidos.Count == 0)
+                    {
+                        <p class="text-muted p-3 mb-0">Nenhuma venda registrada ainda.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-sm mb-0">
+                            <tbody>
+                                @foreach (var item in dashboard.ProdutosMaisVendidos)
+                                {
+                                    <tr>
+                                        <td class="ps-3">@item.Descricao</td>
+                                        <td class="text-end pe-3" style="width: 100px;">@item.QuantidadeVendida un.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Últimos pedidos -->
+        <div class="col-md-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-cart-check text-primary me-1"></i> <strong>Últimos pedidos</strong></span>
+                    <a href="/pedidos" class="small">Ver todos</a>
+                </div>
+                <div class="card-body p-0">
+                    @if (dashboard.UltimosPedidos.Count == 0)
+                    {
+                        <p class="text-muted p-3 mb-0">Nenhum pedido registrado ainda.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-sm mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">#</th>
+                                    <th>Cliente</th>
+                                    <th>Data</th>
+                                    <th class="text-end">Valor</th>
+                                    <th class="pe-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pedido in dashboard.UltimosPedidos)
+                                {
+                                    <tr>
+                                        <td class="ps-3">@pedido.Id</td>
+                                        <td>@pedido.Cliente?.Nome</td>
+                                        <td>@DataHelper.ParaHorarioBrasilia(pedido.Data).ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td class="text-end">@pedido.ValorTotal.ToString("C2")</td>
+                                        <td class="pe-3">
+                                            @if (pedido.Status == StatusPedido.Confirmado)
+                                            {
+                                                <span class="badge bg-success-subtle text-success-emphasis">Confirmado</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary-subtle text-secondary-emphasis">Cancelado</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private DashboardData? dashboard;
+
+    protected override async Task OnInitializedAsync()
+    {
+        dashboard = await DashboardService.GetResumo();
+    }
+}
