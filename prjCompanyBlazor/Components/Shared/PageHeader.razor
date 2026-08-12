@@ -1,0 +1,12 @@
+﻿<div>
+    <h3 class="mb-1">@Titulo</h3>
+    @if (!string.IsNullOrWhiteSpace(Subtitulo))
+    {
+        <p class="text-muted mb-0">@Subtitulo</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string Titulo { get; set; } = string.Empty;
+    [Parameter] public string? Subtitulo { get; set; }
+}

@@ -1,19 +1,167 @@
+/* ==========================================================================
+   ControlePlus — Tokens de tema
+   Paleta e tipografia customizadas por cima do Bootstrap padrão.
+   ========================================================================== */
+
+:root {
+    /* Cores principais */
+    --cp-primary: #2f6fed;
+    --cp-primary-hover: #2558c4;
+    --cp-success: #1e9e6f;
+    --cp-warning: #d97706;
+    --cp-danger: #dc2626;
+    --cp-bg: #f7f8fa;
+    --cp-surface: #ffffff;
+    --cp-border: #e4e7ec;
+    --cp-text: #1f2937;
+    --cp-text-muted: #6b7280;
+    /* Sobrescreve variáveis nativas do Bootstrap usadas em focus/outline */
+    --bs-primary: var(--cp-primary);
+    --bs-body-font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --bs-body-bg: var(--cp-bg);
+    --bs-body-color: var(--cp-text);
+    --bs-border-radius: 8px;
+    --bs-border-radius-sm: 6px;
+    --bs-border-radius-lg: 12px;
+}
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: var(--cp-bg);
+    color: var(--cp-text);
+}
+
+/* ==========================================================================
+   Links e botões
+   ========================================================================== */
+
+.btn-icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 0;
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: var(--cp-primary);
 }
 
 .btn-primary {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: var(--cp-primary);
+    border-color: var(--cp-primary);
+}
+
+    .btn-primary:hover, .btn-primary:focus {
+        background-color: var(--cp-primary-hover);
+        border-color: var(--cp-primary-hover);
+    }
+
+.btn-outline-secondary {
+    color: var(--cp-text-muted);
+    border-color: var(--cp-border);
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--cp-primary);
+}
+
+/* ==========================================================================
+   Cards
+   ========================================================================== */
+
+.card {
+    border: 1px solid var(--cp-border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+    transition: box-shadow 0.15s ease;
+}
+
+    .card:hover {
+        box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+    }
+
+.card-header {
+    border-bottom: 1px solid var(--cp-border);
+    font-weight: 600;
+}
+
+.card-body .text-muted.small {
+    margin-bottom: 0.35rem;
+}
+
+.card-body .fs-3 {
+    letter-spacing: -0.02em;
+}
+
+/* ==========================================================================
+   Tabelas
+   ========================================================================== */
+
+.table {
+    color: var(--cp-text);
+}
+
+    .table thead th {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--cp-text-muted);
+        border-bottom-width: 1px;
+    }
+
+/* ==========================================================================
+   Badges de status
+   ========================================================================== */
+
+.icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.icon-badge-warning {
+    background-color: #fef3e2;
+    color: var(--cp-warning);
+}
+
+.icon-badge-success {
+    background-color: #e6f6ef;
+    color: var(--cp-success);
+}
+
+.icon-badge-primary {
+    background-color: #e8effe;
+    color: var(--cp-primary);
+}
+
+.badge.bg-success-subtle {
+    background-color: #e6f6ef !important;
+}
+
+.badge.bg-secondary-subtle {
+    background-color: #f1f2f4 !important;
+}
+
+.badge.bg-danger-subtle {
+    background-color: #fdecec !important;
+}
+
+/* ==========================================================================
+   Container principal de conteúdo
+   ========================================================================== */
+
+.app-container {
+    max-width: 1200px;
+    margin: 4rem auto 0 auto;
+    width: 100%;
 }
 
 .content {
@@ -24,17 +172,25 @@ h1:focus {
     outline: none;
 }
 
+/* ==========================================================================
+   Validação de formulários
+   ========================================================================== */
+
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
+    outline: 1px solid var(--cp-success);
 }
 
 .invalid {
-    outline: 1px solid #e50000;
+    outline: 1px solid var(--cp-danger);
 }
 
 .validation-message {
-    color: #e50000;
+    color: var(--cp-danger);
 }
+
+/* ==========================================================================
+   Erro do Blazor (mantido do template padrão)
+   ========================================================================== */
 
 .blazor-error-boundary {
     background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
@@ -43,7 +199,7 @@ h1:focus {
 }
 
     .blazor-error-boundary::after {
-        content: "An error has occurred."
+        content: "Ocorreu um erro."
     }
 
 .darker-border-checkbox.form-check-input {
@@ -57,4 +213,27 @@ h1:focus {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
+}
+
+/* ==========================================================================
+   Modais
+   ========================================================================== */
+
+.modal-content {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(16, 24, 40, 0.18);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--cp-border);
+    padding: 1.1rem 1.5rem;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    border-top: none;
 }

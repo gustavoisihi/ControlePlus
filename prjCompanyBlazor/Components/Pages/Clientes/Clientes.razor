@@ -4,8 +4,8 @@
 
 <PageTitle>Clientes</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="mb-0">Clientes</h3>
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <PageHeader Titulo="Clientes" Subtitulo="Cadastro de pessoas físicas e jurídicas" />
     <button class="btn btn-primary" @onclick="AbrirModalCadastro">
         <i class="bi bi-plus-lg me-1"></i> Novo cliente
     </button>
@@ -56,10 +56,10 @@ else
                     <td>@cliente.Email</td>
                     <td>@FormatarTelefone(cliente.Telefone)</td>
                     <td class="text-end">
-                        <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(cliente)">
+                        <button class="btn btn-icon btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(cliente)">
                             <i class="bi bi-pencil"></i>
                         </button>
-                        <button class="btn btn-sm btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(cliente)">
+                        <button class="btn btn-icon btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(cliente)">
                             <i class="bi bi-trash"></i>
                         </button>
                     </td>

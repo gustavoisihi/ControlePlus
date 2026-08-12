@@ -1,23 +1,114 @@
 .sidebar {
-    background-color: #1e2a38;
+    background-color: #1a2332;
     height: 100%;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ---------- Marca / Logo ---------- */
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 1.35rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background-color: var(--cp-primary, #2f6fed);
+    color: #ffffff;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.sidebar-brand-text {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Navegação ---------- */
+
+.sidebar-nav {
+    flex: 1;
+    padding: 1.25rem 0.9rem;
+}
+
+.sidebar-section-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #5c6b80;
+    padding: 0 0.6rem;
+    margin-bottom: 0.6rem;
+}
+
+.nav-item {
+    margin-bottom: 0.2rem;
 }
 
 .nav-link {
-    color: #b8c2cc;
-    padding: 0.6rem 0.9rem;
-    border-radius: 6px;
-    font-size: 0.95rem;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #a9b4c4;
+    padding: 0.55rem 0.7rem;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    border-left: 3px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    outline: none;
 }
 
-    .nav-link:hover {
-        background-color: #29394a;
-        color: #ffffff;
+.nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+.nav-link:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(47, 111, 237, 0.5);
+}
+
+.nav-link.active {
+    background-color: rgba(47, 111, 237, 0.16);
+    border-left-color: var(--cp-primary, #2f6fed);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+    .nav-link.active .nav-icon {
+        color: var(--cp-primary, #2f6fed);
     }
 
-    .nav-link.active {
-        background-color: #2f6fed;
-        color: #ffffff;
-    }
+/* ---------- Rodapé ---------- */
+
+.sidebar-footer {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-footer-text {
+    font-size: 0.75rem;
+    color: #5c6b80;
+}

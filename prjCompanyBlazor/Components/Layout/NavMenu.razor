@@ -1,35 +1,49 @@
 ﻿<div class="sidebar">
-    <nav class="flex-column">
-        <div class="px-3 py-4 border-bottom border-secondary-subtle">
-            <span class="fs-5 fw-semibold text-white">ControlePlus</span>
-        </div>
+    <div class="sidebar-brand">
+        <span class="sidebar-brand-icon">
+            <i class="bi bi-boxes"></i>
+        </span>
+        <span class="sidebar-brand-text">ControlePlus</span>
+    </div>
 
-        <ul class="nav flex-column px-2 py-3">
+    <nav class="sidebar-nav">
+        <span class="sidebar-section-label">Menu</span>
+
+        <ul class="nav flex-column">
             <li class="nav-item">
                 <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
-                    <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                    <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                    <span>Dashboard</span>
                 </NavLink>
             </li>
             <li class="nav-item">
                 <NavLink class="nav-link" href="/categorias">
-                    <i class="bi bi-tags me-2"></i> Categorias
+                    <span class="nav-icon"><i class="bi bi-tags"></i></span>
+                    <span>Categorias</span>
                 </NavLink>
             </li>
             <li class="nav-item">
                 <NavLink class="nav-link" href="/produtos">
-                    <i class="bi bi-box-seam me-2"></i> Produtos
+                    <span class="nav-icon"><i class="bi bi-box-seam"></i></span>
+                    <span>Produtos</span>
                 </NavLink>
             </li>
             <li class="nav-item">
                 <NavLink class="nav-link" href="/clientes">
-                    <i class="bi bi-people me-2"></i> Clientes
+                    <span class="nav-icon"><i class="bi bi-people"></i></span>
+                    <span>Clientes</span>
                 </NavLink>
             </li>
             <li class="nav-item">
                 <NavLink class="nav-link" href="/pedidos">
-                    <i class="bi bi-cart-check me-2"></i> Pedidos
+                    <span class="nav-icon"><i class="bi bi-cart-check"></i></span>
+                    <span>Pedidos</span>
                 </NavLink>
             </li>
         </ul>
     </nav>
+
+    <div class="sidebar-footer">
+        <span class="sidebar-footer-text">ControlePlus © 2026</span>
+    </div>
 </div>

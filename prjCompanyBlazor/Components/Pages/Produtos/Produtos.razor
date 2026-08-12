@@ -5,8 +5,8 @@
 
 <PageTitle>Produtos</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="mb-0">Produtos</h3>
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <PageHeader Titulo="Produtos" Subtitulo="Gerencie o catálogo e o estoque" />
     <button class="btn btn-primary" @onclick="AbrirModalCadastro">
         <i class="bi bi-plus-lg me-1"></i> Novo produto
     </button>
@@ -68,10 +68,10 @@ else
                         }
                     </td>
                     <td class="text-end">
-                        <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(produto)">
+                        <button class="btn btn-icon btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(produto)">
                             <i class="bi bi-pencil"></i>
                         </button>
-                        <button class="btn btn-sm btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(produto)">
+                        <button class="btn btn-icon btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(produto)">
                             <i class="bi bi-trash"></i>
                         </button>
                     </td>

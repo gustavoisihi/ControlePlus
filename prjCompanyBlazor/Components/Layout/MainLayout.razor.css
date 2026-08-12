@@ -9,7 +9,7 @@ main {
 }
 
 .sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
+    background-color: #1e2a38;
 }
 
 .top-row {
@@ -96,3 +96,11 @@ main {
         right: 0.75rem;
         top: 0.5rem;
     }
+
+.app-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    margin-top: 4rem;
+    width: 100%;
+    border-radius: 16px;
+}

@@ -7,8 +7,8 @@
 
 <PageTitle>Novo Pedido</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="mb-0">Novo Pedido</h3>
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <PageHeader Titulo="Novo Pedido" Subtitulo="Selecione o cliente e adicione os itens da venda" />
     <a href="/pedidos" class="btn btn-outline-secondary">
         <i class="bi bi-arrow-left me-1"></i> Voltar
     </a>
@@ -84,7 +84,7 @@
                             <td class="text-end">@item.Produto.Preco.ToString("C2")</td>
                             <td class="text-end">@((item.Quantidade * item.Produto.Preco).ToString("C2"))</td>
                             <td class="text-end">
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => RemoverItem(item)">
+                                <button class="btn btn-icon btn-outline-danger" @onclick="() => RemoverItem(item)">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </td>
