@@ -7,6 +7,9 @@ using ControlePlus.Services.Pedidos;
 using ControlePlus.Services.Produtos;
 using Microsoft.EntityFrameworkCore;
 
+Environment.SetEnvironmentVariable(
+    "DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE",
+    "false");
 
 var builder = WebApplication.CreateBuilder(args);
 
