@@ -6,6 +6,7 @@ using ControlePlus.Services.Dashboards;
 using ControlePlus.Services.Pedidos;
 using ControlePlus.Services.Produtos;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 Environment.SetEnvironmentVariable(
     "DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE",
@@ -31,7 +32,9 @@ builder.Services.AddScoped<IPedidoService, PedidoService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
-
+var cultureInfo = new CultureInfo("pt-BR");
+CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
+CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 
 var app = builder.Build();
 
