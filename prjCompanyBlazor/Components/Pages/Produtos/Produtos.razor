@@ -38,47 +38,49 @@ else if (produtos.Count == 0)
 }
 else
 {
-    <table class="table table-hover align-middle">
-        <thead class="table-light">
-            <tr>
-                <th style="width: 100px;">Código</th>
-                <th>Descrição</th>
-                <th>Categoria</th>
-                <th class="text-end" style="width: 110px;">Preço</th>
-                <th class="text-end" style="width: 90px;">Estoque</th>
-                <th style="width: 110px;" class="text-end">Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var produto in produtos)
-            {
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
                 <tr>
-                    <td>@produto.Codigo</td>
-                    <td>@produto.Descricao</td>
-                    <td>@produto.Categoria?.Nome</td>
-                    <td class="text-end">@produto.Preco.ToString("C2")</td>
-                    <td class="text-end">
-                        @if (produto.Estoque == 0)
-                        {
-                            <span class="badge bg-danger-subtle text-danger-emphasis">0</span>
-                        }
-                        else
-                        {
-                            @produto.Estoque
-                        }
-                    </td>
-                    <td class="text-end">
-                        <button class="btn btn-icon btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(produto)">
-                            <i class="bi bi-pencil"></i>
-                        </button>
-                        <button class="btn btn-icon btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(produto)">
-                            <i class="bi bi-trash"></i>
-                        </button>
-                    </td>
+                    <th style="width: 100px;">Código</th>
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th class="text-end" style="width: 110px;">Preço</th>
+                    <th class="text-end" style="width: 90px;">Estoque</th>
+                    <th style="width: 110px;" class="text-end">Ações</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var produto in produtos)
+                {
+                    <tr>
+                        <td>@produto.Codigo</td>
+                        <td>@produto.Descricao</td>
+                        <td>@produto.Categoria?.Nome</td>
+                        <td class="text-end">@produto.Preco.ToString("C2")</td>
+                        <td class="text-end">
+                            @if (produto.Estoque == 0)
+                            {
+                                <span class="badge bg-danger-subtle text-danger-emphasis">0</span>
+                            }
+                            else
+                            {
+                                @produto.Estoque
+                            }
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-icon btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(produto)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-icon btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(produto)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
 
 <!-- Modal de Cadastro/Edição -->

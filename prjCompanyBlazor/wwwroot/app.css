@@ -237,3 +237,15 @@ h1:focus {
 .modal-footer {
     border-top: none;
 }
+
+
+@media (max-width: 640.98px) {
+    .app-container {
+        margin-top: 1.5rem;
+    }
+
+    .content {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+}

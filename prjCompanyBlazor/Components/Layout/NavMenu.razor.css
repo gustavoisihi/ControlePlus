@@ -1,7 +1,5 @@
 .sidebar {
     background-color: #1a2332;
-    height: 100%;
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
@@ -12,7 +10,7 @@
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    padding: 1.35rem 1.25rem;
+    padding: 1.1rem 1.25rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -36,10 +34,20 @@
     letter-spacing: -0.01em;
 }
 
+/* Botão hambúrguer — escondido no desktop por padrão */
+.navbar-toggler {
+    display: none;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 1.4rem;
+    margin-left: auto;
+    padding: 0.2rem 0.4rem;
+}
+
 /* ---------- Navegação ---------- */
 
 .sidebar-nav {
-    flex: 1;
     padding: 1.25rem 0.9rem;
 }
 
@@ -68,9 +76,14 @@
     font-size: 0.92rem;
     font-weight: 500;
     border-left: 3px solid transparent;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     outline: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
+
+    .nav-link:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(47, 111, 237, 0.5);
+    }
 
 .nav-icon {
     display: inline-flex;
@@ -84,10 +97,6 @@
 .nav-link:hover {
     background-color: rgba(255, 255, 255, 0.06);
     color: #ffffff;
-}
-.nav-link:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(47, 111, 237, 0.5);
 }
 
 .nav-link.active {
@@ -111,4 +120,30 @@
 .sidebar-footer-text {
     font-size: 0.75rem;
     color: #5c6b80;
+}
+
+/* ==========================================================================
+   Responsividade — mobile (menu recolhível)
+   ========================================================================== */
+
+@media (max-width: 640.98px) {
+    .navbar-toggler {
+        display: inline-flex;
+    }
+
+    .sidebar-nav,
+    .sidebar-footer {
+        display: none;
+    }
+
+        .sidebar-nav.mobile-visible,
+        .sidebar-footer.mobile-visible {
+            display: block;
+        }
+}
+
+@media (min-width: 641px) {
+    .sidebar {
+        min-height: 100vh;
+    }
 }

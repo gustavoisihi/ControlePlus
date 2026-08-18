@@ -37,36 +37,38 @@ else if (clientes.Count == 0)
 }
 else
 {
-    <table class="table table-hover align-middle">
-        <thead class="table-light">
-            <tr>
-                <th>Nome</th>
-                <th style="width: 160px;">CPF/CNPJ</th>
-                <th>E-mail</th>
-                <th style="width: 140px;">Telefone</th>
-                <th style="width: 110px;" class="text-end">Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var cliente in clientes)
-            {
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
                 <tr>
-                    <td>@cliente.Nome</td>
-                    <td>@FormatarCpfCnpj(cliente.CpfCnpj)</td>
-                    <td>@cliente.Email</td>
-                    <td>@FormatarTelefone(cliente.Telefone)</td>
-                    <td class="text-end">
-                        <button class="btn btn-icon btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(cliente)">
-                            <i class="bi bi-pencil"></i>
-                        </button>
-                        <button class="btn btn-icon btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(cliente)">
-                            <i class="bi bi-trash"></i>
-                        </button>
-                    </td>
+                    <th>Nome</th>
+                    <th style="width: 160px;">CPF/CNPJ</th>
+                    <th>E-mail</th>
+                    <th style="width: 140px;">Telefone</th>
+                    <th style="width: 110px;" class="text-end">Ações</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var cliente in clientes)
+                {
+                    <tr>
+                        <td>@cliente.Nome</td>
+                        <td>@FormatarCpfCnpj(cliente.CpfCnpj)</td>
+                        <td>@cliente.Email</td>
+                        <td>@FormatarTelefone(cliente.Telefone)</td>
+                        <td class="text-end">
+                            <button class="btn btn-icon btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(cliente)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-icon btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(cliente)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
 
 <!-- Modal de Cadastro/Edição -->

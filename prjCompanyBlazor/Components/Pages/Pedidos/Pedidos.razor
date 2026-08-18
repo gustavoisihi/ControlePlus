@@ -38,49 +38,51 @@ else if (pedidos.Count == 0)
 }
 else
 {
-    <table class="table table-hover align-middle">
-        <thead class="table-light">
-            <tr>
-                <th style="width: 70px;">#</th>
-                <th>Cliente</th>
-                <th style="width: 140px;">Data</th>
-                <th style="width: 90px;" class="text-end">Itens</th>
-                <th style="width: 130px;" class="text-end">Valor Total</th>
-                <th style="width: 120px;">Status</th>
-                <th style="width: 100px;" class="text-end">Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var pedido in pedidos)
-            {
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
                 <tr>
-                    <td>@pedido.Id</td>
-                    <td>@pedido.Cliente?.Nome</td>
-                    <td>@DataHelper.ParaHorarioBrasilia(pedido.Data).ToString("dd/MM/yyyy HH:mm")</td>
-                    <td class="text-end">@pedido.Itens.Count</td>
-                    <td class="text-end">@pedido.ValorTotal.ToString("C2")</td>
-                    <td>
-                        @if (pedido.Status == StatusPedido.Confirmado)
-                        {
-                            <span class="badge bg-success-subtle text-success-emphasis">Confirmado</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-secondary-subtle text-secondary-emphasis">Cancelado</span>
-                        }
-                    </td>
-                    <td class="text-end">
-                        @if (pedido.Status == StatusPedido.Confirmado)
-                        {
-                            <button class="btn btn-icon btn-outline-danger" @onclick="() => AbrirConfirmacaoCancelamento(pedido)">
-                                <i class="bi bi-x-circle"></i> 
-                            </button>
-                        }
-                    </td>
+                    <th style="width: 70px;">#</th>
+                    <th>Cliente</th>
+                    <th style="width: 140px;">Data</th>
+                    <th style="width: 90px;" class="text-end">Itens</th>
+                    <th style="width: 130px;" class="text-end">Valor Total</th>
+                    <th style="width: 120px;">Status</th>
+                    <th style="width: 100px;" class="text-end">Ações</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var pedido in pedidos)
+                {
+                    <tr>
+                        <td>@pedido.Id</td>
+                        <td>@pedido.Cliente?.Nome</td>
+                        <td>@DataHelper.ParaHorarioBrasilia(pedido.Data).ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-end">@pedido.Itens.Count</td>
+                        <td class="text-end">@pedido.ValorTotal.ToString("C2")</td>
+                        <td>
+                            @if (pedido.Status == StatusPedido.Confirmado)
+                            {
+                                <span class="badge bg-success-subtle text-success-emphasis">Confirmado</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">Cancelado</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (pedido.Status == StatusPedido.Confirmado)
+                            {
+                                <button class="btn btn-icon btn-outline-danger" @onclick="() => AbrirConfirmacaoCancelamento(pedido)">
+                                    <i class="bi bi-x-circle"></i> 
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
 
 <ConfirmDialog Visivel="confirmacaoVisivel"

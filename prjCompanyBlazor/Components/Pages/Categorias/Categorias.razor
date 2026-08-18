@@ -37,32 +37,34 @@ else if (categorias.Count == 0)
 }
 else
 {
-    <table class="table table-hover align-middle">
-        <thead class="table-light">
-            <tr>
-                <th style="width: 80px;">#</th>
-                <th>Nome</th>
-                <th style="width: 160px;" class="text-end">Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var categoria in categorias)
-            {
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
                 <tr>
-                    <td>@categoria.Id</td>
-                    <td>@categoria.Nome</td>
-                    <td class="text-end">
-                        <button class="btn btn-icon btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(categoria)">
-                            <i class="bi bi-pencil"></i>
-                        </button>
-                        <button class="btn btn-icon btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(categoria)">
-                            <i class="bi bi-trash"></i>
-                        </button>
-                    </td>
+                    <th style="width: 80px;">#</th>
+                    <th>Nome</th>
+                    <th style="width: 160px;" class="text-end">Ações</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var categoria in categorias)
+                {
+                    <tr>
+                        <td>@categoria.Id</td>
+                        <td>@categoria.Nome</td>
+                        <td class="text-end">
+                            <button class="btn btn-icon btn-outline-secondary me-1" @onclick="() => AbrirModalEdicao(categoria)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-icon btn-outline-danger" @onclick="() => AbrirConfirmacaoExclusao(categoria)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
 
 <!-- Modal de Cadastro/Edição -->
